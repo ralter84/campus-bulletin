@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-campus-green: #103b28;
+  --color-campus-gold: #efb314;
+  --color-campus-cream: #f8f2e7;
+}
+
+body {
+  background-color: #7ede08ab;
+  color: var(--color-campus-green);
+  --page-gutter: clamp(0.75rem, 3vw, 3rem);
+  padding: var(--page-gutter);
+}
+
+body:has(.admin-layout) {
+  background-color: #fffdf8;
+}
+
+.admin-layout {
+  min-height: calc(100svh - var(--page-gutter) - var(--page-gutter) - 2px);
+}
+
+.headline {
+  font-family: Impact, "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+}
+
+.bulletin-header,
+.bulletin-footer {
+  position: relative;
+  isolation: isolate;
+}
+
+.bulletin-header::before,
+.bulletin-footer::after {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  width: 3rem;
+  background-color: var(--color-campus-gold);
+  content: "";
+}
+
+.bulletin-header::before {
+  inset-inline-start: 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.bulletin-footer::after {
+  inset-inline-end: 0;
+  clip-path: polygon(25% 0, 100% 0, 100% 100%, 0 100%);
+}

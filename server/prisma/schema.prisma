@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/campus-bulletin"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ATTENDEE
+  ADMIN
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  fullName     String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(ATTENDEE)
+  createdAt    DateTime @default(now())
+  registrations Registration[]
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Event {
+  id                   Int         @id @default(autoincrement())
+  title                String
+  description          String
+  venue                String
+  startsAt             DateTime
+  registrationClosesAt DateTime
+  capacity             Int
+  priceCents           Int         @default(0)
+  status               EventStatus @default(DRAFT)
+  isFeatured           Boolean     @default(false)
+  imageUrl             String?
+  additionalImageUrls  String[]    @default([])
+  registrations        Registration[]
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+}
+
+enum RegistrationStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+}
+
+model Registration {
+  id            Int                @id @default(autoincrement())
+  userId        Int
+  eventId       Int
+  referenceCode String             @unique
+  status        RegistrationStatus
+  formData      Json
+  checkedInAt   DateTime?
+  createdAt     DateTime           @default(now())
+  user          User               @relation(fields: [userId], references: [id])
+  event         Event              @relation(fields: [eventId], references: [id])
+  payment       Payment?
+
+  @@unique([userId, eventId])
+  @@index([eventId, status])
+  @@index([eventId, checkedInAt])
+}
+
+model Payment {
+  id             Int          @id @default(autoincrement())
+  registrationId Int         @unique
+  amountCents    Int
+  status         PaymentStatus @default(PENDING)
+  attempts       Int          @default(0)
+  verifiedAt     DateTime?
+  registration   Registration @relation(fields: [registrationId], references: [id])
+}
